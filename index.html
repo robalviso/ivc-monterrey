@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vulnerabilidad climática en Monterrey por AGEB</title>
+  <meta name="description" content="Mapa del Índice de Vulnerabilidad Climática por AGEB en el municipio de Monterrey.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Vulnerabilidad climática en Monterrey</h1>
+      <p>Índice de Vulnerabilidad Climática (IVC, de 0 a 1) por AGEB</p>
+    </div>
+    <nav><a href="#metodologia">Metodología y fuentes</a></nav>
+  </header>
+
+  <main>
+    <section class="visor" aria-label="Mapa interactivo">
+      <div class="lienzo">
+        <div id="mapa"></div>
+        <aside id="ficha" hidden aria-live="polite">
+          <button type="button" id="cerrar" aria-label="Cerrar ficha">×</button>
+          <div id="ficha-contenido"></div>
+        </aside>
+      </div>
+      <div id="leyenda">
+        <h2>Vulnerabilidad <small>(quintiles)</small></h2>
+        <ul id="leyenda-lista"></ul>
+        <p>Toca o haz clic en un AGEB para ver su ficha.</p>
+      </div>
+    </section>
+
+    <article id="metodologia">
+      <h2>Metodología y fuentes</h2>
+
+      <p>El mapa muestra el Índice de Vulnerabilidad Climática (IVC) de las áreas geoestadísticas básicas (AGEB) urbanas del municipio de Monterrey, según el Marco Geoestadístico 2020. Va de 0 a 1: un valor más alto indica mayor vulnerabilidad.</p>
+
+      <h3>Cómo se calcula</h3>
+      <p class="formula">IVC = (Exposición + Sensibilidad + Déficit de capacidad adaptativa) ÷ 3</p>
+      <p>Cada componente es el promedio simple de cuatro indicadores normalizados de 0 a 1 con el método mínimo–máximo dentro del municipio. La escolaridad, el IISU y la cobertura vegetal se invierten, porque valores más altos reducen la vulnerabilidad.</p>
+
+      <h3>Variables y fuentes</h3>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Variable</th><th>Cómo se obtuvo</th><th>Escala</th><th>Fuente</th></tr></thead>
+          <tbody>
+            <tr class="grupo"><th colspan="4">Exposición</th></tr>
+            <tr><td>Temperatura superficial máxima</td><td>Máximo por píxel en los veranos (julio–septiembre) de 2020 a 2025, promediado por AGEB</td><td>30 m</td><td>Landsat 8 Collection 2 Level-2 (ST_B10), USGS, vía Google Earth Engine</td></tr>
+            <tr><td>Precipitación intensa</td><td>Percentil 95 de la lluvia acumulada en 5 días, mayo–octubre de 2020 a 2025</td><td>5.5 km</td><td>CHIRPS, Climate Hazards Center, vía Google Earth Engine</td></tr>
+            <tr><td>Profundidad de inundación</td><td>Profundidad media por AGEB</td><td>100 m</td><td>CONAGUA, Mapa de máximas profundidades, cuenca Río Bravo–San Juan, periodo de retorno de 100 años</td></tr>
+            <tr><td>Zona inundable</td><td>Porcentaje del área del AGEB</td><td>100 m</td><td>CONAGUA, Mapa de máximas profundidades, cuenca Río Bravo–San Juan, periodo de retorno de 100 años</td></tr>
+            <tr class="grupo"><th colspan="4">Sensibilidad</th></tr>
+            <tr><td>Densidad de población</td><td>Habitantes por km²</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr><td>Población infantil</td><td>Porcentaje de 0 a 5 años</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr><td>Población adulta mayor</td><td>Porcentaje de 65 años y más</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr><td>Población con discapacidad</td><td>Porcentaje del total</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr class="grupo"><th colspan="4">Déficit de capacidad adaptativa</th></tr>
+            <tr><td>Índice de Inclusión Social Urbana (IISU)</td><td>Cinco categorías, de «Muy bajo» a «Muy alto»; calculado con el Censo 2010</td><td>AGEB</td><td>World Resources Institute, 2014</td></tr>
+            <tr><td>Grado promedio de escolaridad</td><td>Años aprobados</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr><td>Tasa de desocupación</td><td>Porcentaje de la población económicamente activa que está desocupada</td><td>AGEB</td><td>INEGI, Censo de Población y Vivienda 2020</td></tr>
+            <tr><td>Cobertura vegetal</td><td>Porcentaje del área con NDVI medio mayor a 0.3, julio–septiembre de 2020 a 2025</td><td>10 m</td><td>Sentinel-2 MSI Level-2A, vía Google Earth Engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Variables descartadas</h3>
+      <ul>
+        <li><strong>Temperatura superficial promedio</strong>: se sustituyó por la máxima, que representa mejor el calor extremo.</li>
+        <li><strong>Precipitación acumulada</strong>: se sustituyó por el percentil 95, que representa los eventos intensos.</li>
+        <li><strong>NDVI promedio</strong>: se sustituyó por el porcentaje de cobertura vegetal, más fácil de comunicar. La cobertura se ubicó en capacidad adaptativa porque puede modificarse con políticas públicas.</li>
+        <li><strong>Jefatura femenina del hogar</strong>: se eliminó por asociar género con vulnerabilidad sin evidencia estadística.</li>
+        <li><strong>Ingreso</strong>: se eliminó por su alta correlación con la escolaridad y el IISU, y porque reducía la cobertura territorial.</li>
+      </ul>
+
+      <h3>Clases del mapa</h3>
+      <p>Las AGEB con dato se dividen en quintiles: cinco grupos con casi el mismo número de AGEB. Las clases son relativas a Monterrey: «Muy alta» significa estar en el quinto más vulnerable del municipio. Los valores observados van de <span data-meta="min"></span> a <span data-meta="max"></span>.</p>
+
+      <h3>Cobertura y datos faltantes</h3>
+      <p>Cada componente se calcula solo si tiene al menos tres de sus cuatro indicadores; el IVC requiere los tres componentes. De <span data-meta="total"></span> AGEB, <span data-meta="conDato"></span> tienen IVC (<span data-meta="parciales"></span> de ellas con menos de 12 indicadores) y <span data-meta="sinDato"></span> aparecen sin dato.</p>
+
+      <h3>Limitaciones</h3>
+      <ul>
+        <li>El índice compara AGEB de Monterrey entre sí; no mide riesgo absoluto ni permite comparar con otros municipios.</li>
+        <li>La temperatura es de la superficie, no del aire.</li>
+        <li>La precipitación tiene una resolución de 5.5 km, por lo que refleja diferencias regionales más que entre colonias.</li>
+        <li>El IISU usa datos de 2010; las AGEB nuevas o sin información no tienen ese indicador.</li>
+      </ul>
+
+      <h3>Créditos</h3>
+      <p class="creditos">Roberto Alviso Marqués. <cite>Vulnerabilidad climática y su expresión desigual en entornos urbanos: una propuesta metodológica para su estudio en Monterrey, México</cite>. Tesis, Universitat di Padova. Defendida y aprobada en septiembre de 2026.</p>
+    </article>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="datos/ageb.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
